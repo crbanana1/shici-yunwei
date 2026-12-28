@@ -342,7 +342,7 @@ function renderFullShell(): void {
       <div id="dynamic-region"></div>
 
       <footer class="site-footer">
-        <span>数据来源：chinese-poetry（全唐诗/全宋诗/全宋词/元曲/诗经/楚辞/五代诗词/曹操/纳兰性德）、广韵（ytenx）、平水韵、词林正韵、中华新韵、OpenCC</span>
+        <span>数据来源：chinese-poetry（全唐诗/全宋诗/全宋词/元曲/诗经/楚辞/五代诗词/曹操/纳兰性德）、Werneror/Poetry（明清诗词）、广韵（ytenx）、平水韵、词林正韵、中华新韵、OpenCC</span>
         <span>纯前端分片压缩索引 · 支持离线缓存与全量导出</span>
       </footer>
     </div>

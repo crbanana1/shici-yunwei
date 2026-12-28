@@ -26,14 +26,19 @@ export function renderHighlightedParagraphs(
   let lastCharIdx = -1;
   for (let p = paragraphs.length - 1; p >= 0; p--) {
     const chars = Array.from(paragraphs[p]);
+    let foundMissing = false;
     for (let i = chars.length - 1; i >= 0; i--) {
+      if (chars[i] === '□') {
+        foundMissing = true;
+        break;
+      }
       if (isCjkChar(chars[i])) {
         lastParaIdx = p;
         lastCharIdx = i;
         break;
       }
     }
-    if (lastParaIdx !== -1) break;
+    if (lastParaIdx !== -1 || foundMissing) break;
   }
 
   let firstClauseMarked = false;
@@ -46,6 +51,9 @@ export function renderHighlightedParagraphs(
       // Identify last CJK of this paragraph
       let paraLastCjk = -1;
       for (let i = chars.length - 1; i >= 0; i--) {
+        if (chars[i] === '□') {
+          break;
+        }
         if (isCjkChar(chars[i])) {
           paraLastCjk = i;
           break;
@@ -66,7 +74,9 @@ export function renderHighlightedParagraphs(
         let lastCjkBeforePunct = -1;
         for (let i = 0; i < chars.length; i++) {
           const ch = chars[i];
-          if (isCjkChar(ch)) {
+          if (ch === '□') {
+            lastCjkBeforePunct = -1;
+          } else if (isCjkChar(ch)) {
             lastCjkBeforePunct = i;
           } else if (punctSet.has(ch)) {
             if (lastCjkBeforePunct >= 0 && targetChars.has(chars[lastCjkBeforePunct])) {

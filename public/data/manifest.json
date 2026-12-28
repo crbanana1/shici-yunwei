@@ -1,11 +1,11 @@
 {
-  "version": 1,
-  "builtAt": "2026-12-28T00:05:28Z",
-  "totalPoems": 343375,
-  "totalAuthors": 13403,
-  "totalIndexedChars": 9853,
+  "version": 2,
+  "builtAt": "2026-12-28T03:30:29Z",
+  "totalPoems": 731521,
+  "totalAuthors": 26615,
+  "totalIndexedChars": 11375,
   "blockSize": 2500,
-  "numBlocks": 138,
+  "numBlocks": 293,
   "dynasties": [
     {
       "id": 0,
@@ -20,7 +20,7 @@
     {
       "id": 2,
       "name": "唐",
-      "count": 56825
+      "count": 56819
     },
     {
       "id": 3,
@@ -30,7 +30,7 @@
     {
       "id": 4,
       "name": "宋",
-      "count": 274639
+      "count": 274630
     },
     {
       "id": 5,
@@ -39,8 +39,13 @@
     },
     {
       "id": 6,
+      "name": "明",
+      "count": 252677
+    },
+    {
+      "id": 7,
       "name": "清",
-      "count": 257
+      "count": 135741
     }
   ],
   "collections": [
@@ -62,7 +67,7 @@
     {
       "id": 3,
       "name": "全唐诗",
-      "count": 56825
+      "count": 56819
     },
     {
       "id": 4,
@@ -77,12 +82,12 @@
     {
       "id": 6,
       "name": "全宋诗",
-      "count": 253602
+      "count": 253595
     },
     {
       "id": 7,
       "name": "全宋词",
-      "count": 21037
+      "count": 21035
     },
     {
       "id": 8,
@@ -91,45 +96,55 @@
     },
     {
       "id": 9,
+      "name": "明诗词",
+      "count": 252677
+    },
+    {
+      "id": 10,
       "name": "纳兰性德词集",
       "count": 257
+    },
+    {
+      "id": 11,
+      "name": "清诗词",
+      "count": 135484
     }
   ],
   "genres": [
     {
       "id": 0,
       "name": "五言绝句",
-      "count": 17146
+      "count": 33550
     },
     {
       "id": 1,
       "name": "七言绝句",
-      "count": 83375
+      "count": 151000
     },
     {
       "id": 2,
       "name": "五言律诗",
-      "count": 60512
+      "count": 124450
     },
     {
       "id": 3,
       "name": "七言律诗",
-      "count": 68437
+      "count": 173333
     },
     {
       "id": 4,
       "name": "五言古诗",
-      "count": 36172
+      "count": 79795
     },
     {
       "id": 5,
       "name": "七言古诗",
-      "count": 15735
+      "count": 42871
     },
     {
       "id": 6,
       "name": "词",
-      "count": 21731
+      "count": 57636
     },
     {
       "id": 7,
@@ -144,7 +159,7 @@
     {
       "id": 9,
       "name": "其他诗体",
-      "count": 29076
+      "count": 57695
     }
   ],
   "rhymeSystems": [
@@ -174,13 +189,13 @@
     }
   ],
   "sizes": {
-    "rhymes": 257558,
-    "authors": 66537,
-    "chars": 26649,
-    "meta": 1135415,
-    "endIndex": 576194,
-    "rhymeIndex": 2338844,
-    "clauseIndex": 3979573,
-    "poemsTotal": 42834187
+    "rhymes": 262625,
+    "authors": 133851,
+    "chars": 30682,
+    "meta": 1815836,
+    "endIndex": 1201063,
+    "rhymeIndex": 5375052,
+    "clauseIndex": 9172551,
+    "poemsTotal": 101025565
   }
 }

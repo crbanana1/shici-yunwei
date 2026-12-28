@@ -18,6 +18,7 @@ Zero external Python dependencies (Python 3.10+ stdlib only).
 from __future__ import annotations
 
 import argparse
+import csv
 import gzip
 import json
 import math
@@ -577,13 +578,13 @@ def build_xinyun(
 # ---------------------------------------------------------------------------
 
 DYNASTIES = [
-    "先秦", "汉魏", "唐", "五代", "宋", "元", "清",
+    "先秦", "汉魏", "唐", "五代", "宋", "元", "明", "清",
 ]
 DYNASTY_TO_ID = {d: i for i, d in enumerate(DYNASTIES)}
 
 COLLECTIONS = [
     "诗经", "楚辞", "曹操诗集", "全唐诗", "花间集", "南唐二主词",
-    "全宋诗", "全宋词", "元曲", "纳兰性德词集",
+    "全宋诗", "全宋词", "元曲", "明诗词", "纳兰性德词集", "清诗词",
 ]
 COLLECTION_TO_ID = {c: i for i, c in enumerate(COLLECTIONS)}
 
@@ -593,6 +594,9 @@ GENRES = [
 ]
 GENRE_TO_ID = {g: i for i, g in enumerate(GENRES)}
 
+TRAILING_PUNCT_AND_SPACE = set(" \t\r\n。！？!?；;，,、：:”’」』》〉）】)]\"'…—–-")
+SENTENCE_KEEP_SPLIT_RE = re.compile(r"([^。！？；]+[。！？；]+[”’」』》）】\)]*)")
+
 
 def clean_line_for_chars(line: str) -> str:
     s = BRACKET_NOTE_RE.sub("", line)
@@ -600,10 +604,42 @@ def clean_line_for_chars(line: str) -> str:
 
 
 def extract_last_cjk(text: str) -> str | None:
-    for ch in reversed(text):
-        if is_cjk(ch):
-            return ch
+    i = len(text) - 1
+    while i >= 0 and text[i] in TRAILING_PUNCT_AND_SPACE:
+        i -= 1
+    if i < 0:
+        return None
+    if text[i] == "□":
+        return None
+    if is_cjk(text[i]):
+        return text[i]
+    for j in range(i - 1, -1, -1):
+        if text[j] == "□":
+            return None
+        if is_cjk(text[j]):
+            return text[j]
     return None
+
+
+def split_content_to_paragraphs(content: str) -> list[str]:
+    text = content.strip()
+    if not text:
+        return []
+    parts: list[str] = []
+    for raw_line in text.splitlines():
+        raw_line = raw_line.strip()
+        if not raw_line:
+            continue
+        pos = 0
+        for m in SENTENCE_KEEP_SPLIT_RE.finditer(raw_line):
+            seg = m.group(0).strip()
+            if seg:
+                parts.append(seg)
+            pos = m.end()
+        tail = raw_line[pos:].strip()
+        if tail:
+            parts.append(tail)
+    return parts
 
 
 def classify_shi_genre(paragraphs: list[str]) -> int:
@@ -685,16 +721,94 @@ FAMOUS_AUTHORS = {
     "陆游", "欧阳修", "王安石", "黄庭坚", "李清照", "柳永", "晏殊", "晏几道",
     "秦观", "周邦彦", "姜夔", "杨万里", "范成大", "梅尧臣", "曾巩", "朱熹",
     "文天祥", "岳飞", "屈原", "曹操", "关汉卿", "马致远", "白朴", "张养浩",
-    "纳兰性德",
+    # 明清代表诗词人
+    "高启", "刘基", "于谦", "杨慎", "唐寅", "文徵明", "王守仁", "汤显祖",
+    "袁宏道", "戚继光", "陈子龙", "夏完淳", "张煌言", "归有光", "李攀龙",
+    "王世贞", "徐渭", "李贽", "张岱", "黄宗羲", "钱谦益", "吴伟业", "顾炎武",
+    "王夫之", "屈大均", "纳兰性德", "陈维崧", "朱彝尊", "王士祯", "查慎行",
+    "郑燮", "袁枚", "赵翼", "黄景仁", "龚自珍", "林则徐", "黄遵宪", "谭嗣同",
+    "秋瑾", "康有为", "梁启超", "王国维", "丘逢甲", "陈三立",
 }
+
+# Cipai names that frequently take regular 5/7-char or near-regular meters
+KNOWN_REGULAR_CIPAI = {
+    "竹枝", "杨柳枝", "浪淘沙", "浪淘沙令", "清平调", "生查子", "玉楼春",
+    "浣溪沙", "摊破浣溪沙", "瑞鹧鸪", "采莲子", "抛球乐", "南歌子", "苍梧谣",
+    "十六字令", "调笑令", "忆江南", "如梦令", "长相思", "相见欢", "捣练子",
+    "渔歌子", "点绛唇", "菩萨蛮", "卜算子", "减字木兰花", "诉衷情", "清平乐",
+    "西江月", "鹧鸪天", "临江仙", "蝶恋花", "苏幕遮", "渔家傲", "江城子",
+    "满江红", "水调歌头", "念奴娇", "沁园春", "贺新郎", "金缕曲", "摸鱼儿",
+    "永遇乐", "水龙吟", "齐天乐", "桂枝香", "满庭芳", "望海潮", "雨霖铃",
+    "八声甘州", "声声慢", "青玉案", "踏莎行", "鹊桥仙", "一剪梅", "醉花阴",
+    "虞美人", "采桑子", "木兰花", "木兰花令", "木兰花慢", "破阵子", "南乡子",
+    "定风波", "行香子", "醉落魄", "画堂春", "阮郎归", "眼儿媚", "朝中措",
+    "柳梢青", "太常引", "桃源忆故人", "更漏子", "酒泉子", "谒金门", "忆秦娥",
+    "好事近", "少年游", "小重山", "醉太平", "霜天晓角", "唐多令", "最高楼",
+    "洞仙歌", "高阳台", "百字令", "风入松", "祝英台近", "暗香", "疏影",
+    "扬州慢", "凤凰台上忆吹箫", "烛影摇红", "汉宫春", "解语花", "琐窗寒",
+    "渡江云", "兰陵王", "六丑", "石州慢", "喜迁莺", "意难忘", "惜分飞",
+    "凤栖梧", "罗敷媚", "八声甘州", "河满子", "天净沙", "忆王孙", "南柯子",
+}
+
+# Short (2-char) cipai names that collide heavily with regular Shi titles
+AMBIGUOUS_SHORT_CIPAI = {
+    "九日", "出塞", "入塞", "南浦", "子夜", "寻梅", "凯歌", "别怨", "古记",
+    "合欢", "不见", "大有", "垂阳", "催雪", "孤鸾", "天香", "塞姑", "多丽",
+    "佳色", "大椿", "夏州", "寒姑", "宣情", "个侬", "乐正", "乐世", "丁儿",
+}
+
+CIPAI_SEP_RE = re.compile(r"[·・\s（(]")
+
+
+def load_cipai_set(werneror_dir: Path, t2s: SimpleT2S) -> set[str]:
+    cipai: set[str] = set(KNOWN_REGULAR_CIPAI)
+    fp = werneror_dir / "cipai_2.txt"
+    if fp.exists():
+        for line in fp.read_text(encoding="utf-8").splitlines():
+            name = t2s.convert(line.strip())
+            if len(name) >= 2:
+                cipai.add(name)
+    return cipai
+
+
+def detect_werneror_ci(
+    title: str,
+    paragraphs: list[str],
+    cipai_set: set[str],
+) -> tuple[bool, str]:
+    t = title.strip()
+    if not t:
+        return False, ""
+    has_dot = "·" in t or "・" in t
+    m = CIPAI_SEP_RE.search(t)
+    prefix = t[: m.start()].strip() if m else t
+    if not prefix or prefix not in cipai_set:
+        return False, ""
+
+    if has_dot and (len(prefix) >= 3 or prefix not in AMBIGUOUS_SHORT_CIPAI):
+        return True, prefix
+
+    if prefix in KNOWN_REGULAR_CIPAI and (
+        t == prefix or t.startswith(prefix + " ") or t.startswith(prefix + "（") or t.startswith(prefix + "(")
+    ):
+        return True, prefix
+
+    shi_genre = classify_shi_genre(paragraphs)
+    if shi_genre == GENRE_TO_ID["其他诗体"] and (
+        len(prefix) >= 3 or (len(prefix) == 2 and prefix not in AMBIGUOUS_SHORT_CIPAI)
+    ):
+        return True, prefix
+
+    return False, ""
 
 
 def load_all_poems(
-    cp_dir: Path,
+    raw_dir: Path,
     t2s: SimpleT2S,
     rank_scores: dict[tuple[str, str], float],
     classic_set: set[tuple[str, str]],
 ) -> list[dict[str, Any]]:
+    cp_dir = raw_dir / "chinese-poetry"
     poems: list[dict[str, Any]] = []
     seen_sig: set[str] = set()
 
@@ -857,6 +971,54 @@ def load_all_poems(
             "清", "纳兰性德词集", GENRE_TO_ID["词"], convert_t2s=False, base_boost=22.0,
         )
 
+    # 10. 明清诗词 (Werneror/Poetry: 明 / 元末明初 / 明末清初 / 清 / 清末民国初 / 清末近现代初)
+    werneror_dir = raw_dir / "Werneror-Poetry"
+    if werneror_dir.exists():
+        cipai_set = load_cipai_set(werneror_dir, t2s)
+        werneror_sources: list[tuple[str, str, str]] = [
+            ("元末明初.csv", "明", "明诗词"),
+            ("明_1.csv", "明", "明诗词"),
+            ("明_2.csv", "明", "明诗词"),
+            ("明_3.csv", "明", "明诗词"),
+            ("明_4.csv", "明", "明诗词"),
+            ("明末清初.csv", "清", "清诗词"),
+            ("清_1.csv", "清", "清诗词"),
+            ("清_2.csv", "清", "清诗词"),
+            ("清末民国初.csv", "清", "清诗词"),
+            ("清末近现代初.csv", "清", "清诗词"),
+        ]
+        for fname, dynasty, collection in werneror_sources:
+            fp = werneror_dir / fname
+            if not fp.exists():
+                continue
+            with fp.open(encoding="utf-8", errors="replace", newline="") as f:
+                reader = csv.reader(f)
+                next(reader, None)  # skip header: 题目,朝代,作者,内容
+                for row in reader:
+                    if len(row) < 4:
+                        continue
+                    raw_title = t2s.convert(row[0].strip())
+                    raw_author = t2s.convert(row[2].strip())
+                    # Werneror/Poetry encodes unrepresentable rare glyphs as ASCII '?'
+                    raw_content = t2s.convert(row[3].replace("?", "□"))
+                    paras = split_content_to_paragraphs(raw_content)
+                    if not paras:
+                        continue
+                    is_ci, rhythmic = detect_werneror_ci(raw_title, paras, cipai_set)
+                    genre_id = GENRE_TO_ID["词"] if is_ci else None
+                    base_boost = 4.0 if is_ci else 1.0
+                    add_poem(
+                        raw_title,
+                        raw_author,
+                        paras,
+                        dynasty,
+                        collection,
+                        genre_id,
+                        convert_t2s=False,
+                        base_boost=base_boost,
+                        rhythmic=rhythmic,
+                    )
+
     # Sort descending by classic/popularity score so poemId 0..N-1 naturally puts masterpieces first
     poems.sort(key=lambda x: (-x["score"], x["dynasty_id"], x["collection_id"]))
     return poems
@@ -919,7 +1081,7 @@ def main() -> None:
     classic_set = load_classic_boost_set(cp_dir, t2s)
 
     print("[3/6] Ingesting & normalizing all poetry collections...")
-    poems = load_all_poems(cp_dir, t2s, rank_scores, classic_set)
+    poems = load_all_poems(args.raw_dir, t2s, rank_scores, classic_set)
     total_poems = len(poems)
     print(f"      Loaded {total_poems:,} deduplicated poems in {time.time() - t0:.1f}s")
 
@@ -1060,6 +1222,10 @@ def main() -> None:
         old.unlink()
 
     num_chars = len(chars_list)
+    if len(authors_list) > 0xFFFF:
+        raise ValueError(f"authors_list exceeds uint16 limit: {len(authors_list)}")
+    if num_chars > 0xFFFF:
+        raise ValueError(f"chars_list exceeds uint16 limit: {num_chars}")
     end_list = [end_postings.get(i, []) for i in range(num_chars)]
     rhyme_list = [rhyme_postings.get(i, []) for i in range(num_chars)]
     clause_list = [clause_postings.get(i, []) for i in range(num_chars)]
@@ -1106,7 +1272,7 @@ def main() -> None:
         sz_poems_total += write_json_gz(poems_dir / f"b_{b:03d}.json.gz", chunk)
 
     manifest = {
-        "version": 1,
+        "version": 2,
         "builtAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "totalPoems": total_poems,
         "totalAuthors": len(authors_list),

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'shici-yunwei-shell-v1';
-const DATA_CACHE = 'shici-yunwei-data-v1';
+const CACHE_NAME = 'shici-yunwei-shell-v2';
+const DATA_CACHE = 'shici-yunwei-data-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

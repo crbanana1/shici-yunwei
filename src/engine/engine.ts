@@ -39,7 +39,7 @@ export class BrowserFetchProvider implements DataProvider {
   private baseUrl: string;
   private cacheName: string;
 
-  constructor(baseUrl = './data', cacheName = 'shici-yunwei-data-v1') {
+  constructor(baseUrl = './data', cacheName = 'shici-yunwei-data-v2') {
     this.baseUrl = baseUrl.replace(/\/$/, '');
     this.cacheName = cacheName;
   }

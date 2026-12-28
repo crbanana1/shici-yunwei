@@ -32,9 +32,13 @@ describe('YunweiEngine offline sharded index', () => {
     await engine.init();
   });
 
-  it('loads full corpus manifest and all 4 rhyme systems', () => {
+  it('loads full corpus manifest including Ming/Qing dynasties and all 4 rhyme systems', () => {
     const manifest = engine.getManifest();
-    expect(manifest.totalPoems).toBeGreaterThan(300_000);
+    expect(manifest.totalPoems).toBeGreaterThan(700_000);
+    expect(manifest.dynasties.map((d) => d.name)).toContain('明');
+    expect(manifest.dynasties.map((d) => d.name)).toContain('清');
+    expect(manifest.dynasties.find((d) => d.name === '明')!.count).toBeGreaterThan(200_000);
+    expect(manifest.dynasties.find((d) => d.name === '清')!.count).toBeGreaterThan(100_000);
     expect(manifest.rhymeSystems.map((s) => s.id)).toEqual([
       'pingshui',
       'cilin',
@@ -137,6 +141,62 @@ describe('YunweiEngine offline sharded index', () => {
     for (const p of poems) {
       expect(p.dynasty).toBe('唐');
       expect(p.author).toContain('李白');
+      expect(p.endChar).toBe('月');
+    }
+  });
+
+  it('queries Ming and Qing dynasty poems and Ci accurately', async () => {
+    const ming = engine.getManifest().dynasties.find((d) => d.name === '明')!;
+    const qing = engine.getManifest().dynasties.find((d) => d.name === '清')!;
+    const ciGenre = engine.getManifest().genres.find((g) => g.name === '词')!;
+
+    const mingRes = await engine.search({
+      mode: 'char',
+      charInput: '风',
+      rhymeSystem: 'pingshui',
+      granularity: 'end',
+      dynastyIds: [ming.id],
+      authorFilter: '高启',
+    });
+    expect(mingRes.totalMatches).toBeGreaterThan(0);
+    const mingPoems = await engine.fetchPoems(mingRes.matchedPoemIds.subarray(0, 5));
+    for (const p of mingPoems) {
+      expect(p.dynasty).toBe('明');
+      expect(p.author).toContain('高启');
+      expect(p.endChar).toBe('风');
+    }
+
+    const qingRes = await engine.search({
+      mode: 'char',
+      charInput: '花',
+      rhymeSystem: 'pingshui',
+      granularity: 'end',
+      dynastyIds: [qing.id],
+      authorFilter: '龚自珍',
+    });
+    expect(qingRes.totalMatches).toBeGreaterThan(0);
+    const qingPoems = await engine.fetchPoems(qingRes.matchedPoemIds.subarray(0, 5));
+    for (const p of qingPoems) {
+      expect(p.dynasty).toBe('清');
+      expect(p.author).toContain('龚自珍');
+      expect(p.endChar).toBe('花');
+    }
+
+    const qingCiRes = await engine.search({
+      mode: 'char',
+      charInput: '月',
+      rhymeSystem: 'cilin',
+      granularity: 'end',
+      dynastyIds: [qing.id],
+      genreIds: [ciGenre.id],
+      authorFilter: '陈维崧',
+    });
+    expect(qingCiRes.totalMatches).toBeGreaterThan(0);
+    const qingCi = await engine.fetchPoems(qingCiRes.matchedPoemIds.subarray(0, 5));
+    for (const p of qingCi) {
+      expect(p.dynasty).toBe('清');
+      expect(p.genre).toBe('词');
+      expect(p.author).toContain('陈维崧');
       expect(p.endChar).toBe('月');
     }
   });

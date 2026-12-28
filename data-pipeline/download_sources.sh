@@ -18,6 +18,7 @@ clone_or_pull() {
 }
 
 clone_or_pull "https://github.com/chinese-poetry/chinese-poetry.git" "chinese-poetry"
+clone_or_pull "https://github.com/Werneror/Poetry.git" "Werneror-Poetry"
 clone_or_pull "https://github.com/BYVoid/ytenx.git" "ytenx"
 clone_or_pull "https://github.com/charlesix59/chinese_word_rhyme.git" "chinese_word_rhyme"
 clone_or_pull "https://github.com/sunerpy/yunjian.git" "yunjian"
