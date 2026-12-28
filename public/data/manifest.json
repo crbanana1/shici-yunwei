@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "builtAt": "2026-12-28T00:05:28Z",
+  "totalPoems": 343375,
+  "totalAuthors": 13403,
+  "totalIndexedChars": 9853,
+  "blockSize": 2500,
+  "numBlocks": 138,
+  "dynasties": [
+    {
+      "id": 0,
+      "name": "先秦",
+      "count": 370
+    },
+    {
+      "id": 1,
+      "name": "汉魏",
+      "count": 26
+    },
+    {
+      "id": 2,
+      "name": "唐",
+      "count": 56825
+    },
+    {
+      "id": 3,
+      "name": "五代",
+      "count": 437
+    },
+    {
+      "id": 4,
+      "name": "宋",
+      "count": 274639
+    },
+    {
+      "id": 5,
+      "name": "元",
+      "count": 10821
+    },
+    {
+      "id": 6,
+      "name": "清",
+      "count": 257
+    }
+  ],
+  "collections": [
+    {
+      "id": 0,
+      "name": "诗经",
+      "count": 305
+    },
+    {
+      "id": 1,
+      "name": "楚辞",
+      "count": 65
+    },
+    {
+      "id": 2,
+      "name": "曹操诗集",
+      "count": 26
+    },
+    {
+      "id": 3,
+      "name": "全唐诗",
+      "count": 56825
+    },
+    {
+      "id": 4,
+      "name": "花间集",
+      "count": 393
+    },
+    {
+      "id": 5,
+      "name": "南唐二主词",
+      "count": 44
+    },
+    {
+      "id": 6,
+      "name": "全宋诗",
+      "count": 253602
+    },
+    {
+      "id": 7,
+      "name": "全宋词",
+      "count": 21037
+    },
+    {
+      "id": 8,
+      "name": "元曲",
+      "count": 10821
+    },
+    {
+      "id": 9,
+      "name": "纳兰性德词集",
+      "count": 257
+    }
+  ],
+  "genres": [
+    {
+      "id": 0,
+      "name": "五言绝句",
+      "count": 17146
+    },
+    {
+      "id": 1,
+      "name": "七言绝句",
+      "count": 83375
+    },
+    {
+      "id": 2,
+      "name": "五言律诗",
+      "count": 60512
+    },
+    {
+      "id": 3,
+      "name": "七言律诗",
+      "count": 68437
+    },
+    {
+      "id": 4,
+      "name": "五言古诗",
+      "count": 36172
+    },
+    {
+      "id": 5,
+      "name": "七言古诗",
+      "count": 15735
+    },
+    {
+      "id": 6,
+      "name": "词",
+      "count": 21731
+    },
+    {
+      "id": 7,
+      "name": "曲",
+      "count": 10821
+    },
+    {
+      "id": 8,
+      "name": "诗经楚辞",
+      "count": 370
+    },
+    {
+      "id": 9,
+      "name": "其他诗体",
+      "count": 29076
+    }
+  ],
+  "rhymeSystems": [
+    {
+      "id": "pingshui",
+      "name": "平水韵（106部）",
+      "shortName": "平水韵",
+      "groupCount": 106
+    },
+    {
+      "id": "cilin",
+      "name": "词林正韵（19部）",
+      "shortName": "词林正韵",
+      "groupCount": 33
+    },
+    {
+      "id": "guangyun",
+      "name": "广韵（206韵）",
+      "shortName": "广韵",
+      "groupCount": 206
+    },
+    {
+      "id": "xinyun",
+      "name": "中华新韵（14韵）",
+      "shortName": "中华新韵",
+      "groupCount": 28
+    }
+  ],
+  "sizes": {
+    "rhymes": 257558,
+    "authors": 66537,
+    "chars": 26649,
+    "meta": 1135415,
+    "endIndex": 576194,
+    "rhymeIndex": 2338844,
+    "clauseIndex": 3979573,
+    "poemsTotal": 42834187
+  }
+}

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.raw-data/
+.DS_Store
+*.log
+.vite/

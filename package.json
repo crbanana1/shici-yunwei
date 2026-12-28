@@ -1,0 +1,20 @@
+{
+  "name": "shici-yunwei",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "韵尾 · 纯离线中华古诗词韵部与尾字检索引擎",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "build:data": "python3 data-pipeline/build_index.py --raw-dir .raw-data --out-dir public/data"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0",
+    "vitest": "^3.0.8"
+  }
+}
